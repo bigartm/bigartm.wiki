@@ -6,7 +6,7 @@ This manual describes all necessary steps you need to proceed to create your own
 
 - Open ``src/artm/messages.proto`` file and find there the ``RegularizerType`` message. As you can see, this enum contains all BigARTM regularizers. Add constants for your regularizer (save the natural numeric order, 14 and 15 is an example in case when the last constant is 13):
 
-```
+```proto
 enum RegularizerType {
   RegularizerType_SmoothSparseTheta = 0;
   RegularizerType_SmoothSparsePhi = 1;
@@ -20,7 +20,7 @@ enum RegularizerType {
 
 Your messages can have the following form:
 
-```
+```proto
 message NewRegularizerPhiConfig {
   repeated string topic_name = 1;
   repeated string class_id = 2;
@@ -47,7 +47,7 @@ Alternatively, we recommend you to build re-project Visual Studio or Linux, and 
 - The regularizers are the part of C++ core, so you need to create .h and .cc files for you regularizer and store them in the ``src/artm/regularizers`` directory. We recommend you to use ``smooth_sparse_phi.h`` and ``smooth_sparse_phi.cc`` (or ``smooth_sparse_theta.h`` and ``smooth_sparse_theta.cc`` respectively) as an example. We will talk about the content of these files in next sections. At first you need to change all names of macroses, classes, methods and types to new ones releated with name of your regularizer (do it in analogy to naming in this file).
 
 - In the head of file ``src/artm/core/instance.cc`` include file of your new regularizer:
-```
+```c++
 #include "artm/regularizer_interface.h"
 #include "artm/regularizer/decorrelator_phi.h"
 #include "artm/regularizer/multilanguage_phi.h"
@@ -62,7 +62,7 @@ Alternatively, we recommend you to build re-project Visual Studio or Linux, and 
 ```
 
 - There is a switch/case statement in the same file in a need of expansion: 
-```
+```c++
   switch (regularizer_type) {
     case artm::RegularizerType_SmoothSparseTheta: {
       CREATE_OR_RECONFIGURE_REGULARIZER(::artm::SmoothSparseThetaConfig,
@@ -110,7 +110,7 @@ Alternatively, we recommend you to build re-project Visual Studio or Linux, and 
 ## Changes in Python API code
 
 - Edit ``python/artm/wrapper/constants.py`` to reflect the changes made to ``enum RegularizerType`` in ``messages.proto``:
-```
+```proto
  RegularizerType_SmoothSparseTheta = 0
  RegularizerType_SmoothSparsePhi = 1
  ...
@@ -119,7 +119,7 @@ Alternatively, we recommend you to build re-project Visual Studio or Linux, and 
 ```
 
 - Update ``_regularizer_type`` in ``python/artm/master_component.py`` with something like this:
-```
+```python
 def _regularizer_type(config):
     if isinstance(config, messages.SmoothSparseThetaConfig):
         return constants.RegularizerType_SmoothSparseTheta
@@ -135,7 +135,7 @@ def _regularizer_type(config):
 
 - You need to add class-wrapper for your regularizer into the ``python/artm/regularizers.py``. Note, that the Phi regularizer should be inherited from the ``BaseRegularizerPhi``, and Theta one from ``BaseRegularizerTheta``. Use any other class as an example. Note, that these two classes and ``BaseRegularizer`` has pre-defined fields with properties and setters. Don't repeat these fields and add warning methods for ones that doesn't appear in your regularizer:
 
-```
+```python
     @property
     def class_ids(self):
         raise KeyError('No class_ids parameter')
@@ -149,7 +149,7 @@ def _regularizer_type(config):
 Also take into consideration the notation of parameters naming (for example, class_ids is a list, and class_id is a scalar). Learn attentively other classes and don't forget to write the doc-strings in the same format.
 
 - Add your regularizers into ``__all__`` list in ``regularizers.py``:
-```
+```python
 __all__ = [
     'KlFunctionInfo',
     'SmoothSparsePhiRegularizer',
@@ -169,7 +169,7 @@ for the changes to take effect.
 
 All you need is to implement the method
 
-```
+```c++
 bool NewRegularizerPhi::NewRegularizerPhi(const ::artm::core::PhiMatrix& p_wt,
                                           const ::artm::core::PhiMatrix& n_wt,
                                           ::artm::core::PhiMatrix* result);
@@ -185,7 +185,7 @@ In the ``NewRegularizerTheta`` class you need to define a ``CreateRegularizeThet
 
 In the ``NewRegularizerThetaAgent`` class you need to define an ``Apply`` method, which takes the (unnormalized) probability distribution ``p(t|d)`` for a given ``d`` and transforms it in a some way (e.g. by adding a constant). This method will be called every inner iteration, once for every document in this batch (``inner_iter * batch_size`` times in total).
 
-```
+```c++
 void Apply(int item_index, int inner_iter, int topics_size, float* theta);
 ```
 
