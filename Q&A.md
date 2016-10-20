@@ -466,7 +466,7 @@ model.load(saved_model)
 
 # Transform batches and return theta matrix as scipy.sparse.csr_matrix
 # model - an instance of artm.ARTM model
-# batch_filenames - a list of batches (full or relative path to disk location, ending with .batch)
+# batch_filenames - a list of batches (full or relative path to disk location)
 # eps - treshold for values to consider as zeros
 def transform(model, batch_filenames, eps):
     old_cache_theta = model.cache_theta
