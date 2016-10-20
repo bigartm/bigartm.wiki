@@ -464,7 +464,8 @@ saved_model = 'model.bin'
 model = artm.ARTM(num_topics=1, num_document_passes=5)
 model.cache_theta=True  # very important, otherwise the script returns empty theta
 model.load(saved_model)  
-model._lib.ArtmClearThetaCache(model.master.master_id, artm.messages.ClearThetaCacheArgs())
+model._lib.ArtmClearThetaCache(model.master.master_id,
+                               artm.messages.ClearThetaCacheArgs())
 
 batch_filenames = glob.glob(os.path.join(folder_with_batches, '*.batch'))
 args = artm.messages.TransformMasterModelArgs()
