@@ -447,15 +447,22 @@ import glob,os
 import artm
 from scipy import sparse
 
-theta_value_threshold = 0.01   # ignore theta values below this threshold (for better sparsity)
-folder_with_batches = r'C:\datasets\eurlex.test.batches'    # data path 
-saved_model = 'model.bin' # ARTM model, saved with model.save('model.bin') or from BigARTM CLI --save-model
+# ignore theta values below this threshold (for better sparsity)
+theta_value_threshold = 0.01
+
+# data path 
+folder_with_batches = r'C:\datasets\eurlex.test.batches'
+
+# ARTM model, saved with model.save('model.bin') or from BigARTM CLI --save-model
+saved_model = 'model.bin'
 
 # Note that model.load only restore Phi matrix, but not the remaining parameters;
-# Remember to re-created ARTM model with same  parameters (num_document_passes, theta regularizers, etc)
-# that you've used during fitting stage. num_topics isn't important --- it will be restored by model.load.
+# Remember to re-created ARTM model with same  parameters
+# (num_document_passes, theta regularizers, etc)
+# that you've used during fitting stage.
+# num_topics isn't important --- it will be restored by model.load.
 model = artm.ARTM(num_topics=1, num_document_passes=5)
-model.cache_theta=True  # very important, otherwise the script below will return empty theta matrix
+model.cache_theta=True  # very important, otherwise the script returns empty theta
 model.load(saved_model)  
 model._lib.ArtmClearThetaCache(model.master.master_id, artm.messages.ClearThetaCacheArgs())
 
@@ -473,13 +480,15 @@ theta = model._lib.ArtmRequestThetaMatrix(model.master.master_id, args)
 
 data = []; row_ind = []; col_ind = []
 for i in range(len(theta.item_id)):  # for each item
-    for topic_index, topic_weight in zip(theta.topic_indices[i].value, theta.item_weights[i].value):
+    for topic_index, topic_weight in zip(theta.topic_indices[i].value,
+                                         theta.item_weights[i].value):
         data.append(topic_weight)
         row_ind.append(i)
         col_ind.append(topic_index)
 
 # Rows correspond to items; get item IDs from theta.item_id
 # Columns correspond to topics; get topic names from theta.topic_name
-M = sparse.csr_matrix((data, (row_ind, col_ind)), shape=(len(theta.item_id), len(theta.topic_name)))
+M = sparse.csr_matrix((data, (row_ind, col_ind)),
+                      shape=(len(theta.item_id), len(theta.topic_name)))
 M
 ```
