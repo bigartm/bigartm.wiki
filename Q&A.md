@@ -462,34 +462,48 @@ saved_model = 'model.bin'
 # that you've used during fitting stage.
 # num_topics isn't important --- it will be restored by model.load.
 model = artm.ARTM(num_topics=1, num_document_passes=5)
-model.cache_theta=True  # very important, otherwise the script returns empty theta
 model.load(saved_model)  
-model._lib.ArtmClearThetaCache(model.master.master_id,
-                               artm.messages.ClearThetaCacheArgs())
+
+# Transform batches and return theta matrix as scipy.sparse.csr_matrix
+# model - an instance of artm.ARTM model
+# batch_filenames - a list of batches (full or relative path to disk location, ending with .batch)
+# eps - treshold for values to consider as zeros
+def transform(model, batch_filenames, eps):
+    old_cache_theta = model.cache_theta
+    model.cache_theta=True
+    model._lib.ArtmClearThetaCache(model.master.master_id,
+                                   artm.messages.ClearThetaCacheArgs())
+
+    args = artm.messages.TransformMasterModelArgs()
+    for filename in batch_filenames:
+        args.batch_filename.append(filename)
+    args.theta_matrix_type = artm.wrapper.constants.ThetaMatrixType_Cache
+    model._lib.ArtmRequestTransformMasterModel(model.master.master_id, args)
+
+    args = artm.messages.GetThetaMatrixArgs()
+    args.matrix_layout = artm.wrapper.constants.MatrixLayout_Sparse
+    args.eps = eps
+    theta = model._lib.ArtmRequestThetaMatrix(model.master.master_id, args)
+
+    # restore previous value and clear theta cache
+    model.cache_theta = old_cache_theta
+    model._lib.ArtmClearThetaCache(model.master.master_id,
+                                   artm.messages.ClearThetaCacheArgs())
+    
+    data = []; row_ind = []; col_ind = []
+    for i in range(len(theta.item_id)):  # for each item
+        for topic_index, topic_weight in zip(theta.topic_indices[i].value,
+                                             theta.item_weights[i].value):
+            data.append(topic_weight)
+            row_ind.append(i)
+            col_ind.append(topic_index)
+
+    # Rows correspond to items; get item IDs from theta.item_id
+    # Columns correspond to topics; get topic names from theta.topic_name
+    M = sparse.csr_matrix((data, (row_ind, col_ind)),
+                          shape=(len(theta.item_id), len(theta.topic_name)))
+    return M
 
 batch_filenames = glob.glob(os.path.join(folder_with_batches, '*.batch'))
-args = artm.messages.TransformMasterModelArgs()
-for filename in batch_filenames:
-    args.batch_filename.append(filename)
-args.theta_matrix_type = artm.wrapper.constants.ThetaMatrixType_Cache
-model._lib.ArtmRequestTransformMasterModel(model.master.master_id, args)
-
-args = artm.messages.GetThetaMatrixArgs()
-args.matrix_layout = artm.wrapper.constants.MatrixLayout_Sparse
-args.eps = theta_value_threshold
-theta = model._lib.ArtmRequestThetaMatrix(model.master.master_id, args)
-
-data = []; row_ind = []; col_ind = []
-for i in range(len(theta.item_id)):  # for each item
-    for topic_index, topic_weight in zip(theta.topic_indices[i].value,
-                                         theta.item_weights[i].value):
-        data.append(topic_weight)
-        row_ind.append(i)
-        col_ind.append(topic_index)
-
-# Rows correspond to items; get item IDs from theta.item_id
-# Columns correspond to topics; get topic names from theta.topic_name
-M = sparse.csr_matrix((data, (row_ind, col_ind)),
-                      shape=(len(theta.item_id), len(theta.topic_name)))
-M
+transform(model, batch_filenames, theta_value_threshold)
 ```
