@@ -39,7 +39,7 @@ Notes:
 
 #### M-step formula:
 
-``p_td`` \propto (``n_td`` + ``tau`` * ``alpha_iter[iter]`` * ``f(p_td)``)
+``p_td`` \propto (``n_td`` + ``tau`` * ``alpha_iter[iter]`` * ``f(p_td)`` * ``mult[d][t]``)
 
 #### Description:
 
@@ -47,6 +47,8 @@ This regularizer provides an opportunity to smooth or to sparse subsets of topic
 
 To control the influence of the regularizer on each document pass one can use ``alpha_iter`` parameter, which is a list with length equal to number of passes through the document, and the function ``f``. ``f`` is a transform function, the derivative of the function under the KL-divergence in the source formula of the regularizer.
 If ``alpha_iter`` is not specified, it is 1 for all passes. The ``f`` is const 1 by default.
+
+Also you can control the regularization ofany document for any topic, or set a general mask for all documents, that specifies mult coef for each topic.
 
 #### Usage:
 
