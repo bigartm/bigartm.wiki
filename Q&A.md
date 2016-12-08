@@ -141,7 +141,7 @@ model = artm.ARTM(num_topics=15,
 model.fit_offline(batch_vectorizer=batch_vectorizer,
                   num_collection_passes=3)
 
-print model.score_tracker['s1'].value
+print(model.score_tracker['s1'].value)
 ```
 
 ========================
