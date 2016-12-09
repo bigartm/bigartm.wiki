@@ -444,3 +444,20 @@ But if you did edit rwt matrix then it will be different  -- because it incorpor
 # Extract theta as sparse scipy matrix
 
 Use `ARTM.transform_sparse()` method.
+
+# Deprecation warnings
+
+Q: How to get rid of these warnings?
+```
+C:\Program Files\Anaconda3\lib\site-packages\tqdm\_tqdm.py:65: DeprecationWarning: sys.getcheckinterval() and sys.setcheckinterval() are deprecated.  Use sys.setswitchinterval() instead.
+  sys.setcheckinterval(100)
+```
+
+A: Thie warnings are due to `tqdm` library. To filter them out you may run you code under warnigns filter:
+
+```
+import warnings
+with warnings.catch_warnings():
+    warnings.filterwarnings("ignore",category=DeprecationWarning)
+    <your code>
+```
