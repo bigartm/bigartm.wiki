@@ -461,3 +461,18 @@ with warnings.catch_warnings():
     warnings.filterwarnings("ignore",category=DeprecationWarning)
     <your code>
 ```
+
+# How to install python protobuf from BigARTM package (on Windows)
+
+The steps below assume that BigARTM release package for windows is unpacked into `C:\BigARTM`.
+
+1. Copy ``C:\BigARTM\bin\protoc.exe`` file into ``C:\BigARTM\protobuf\src`` folder
+2. Run the following commands from command prompt
+``` 
+cd C:\BigARTM\protobuf\Python
+python setup.py build
+python setup.py install
+```
+
+Avoid ``python setup.py test`` step, as it produces several confusing errors. Those errors are harmless.
+For further details about protobuf installation refer to [protobuf/python/README](https://raw.githubusercontent.com/bigartm/bigartm/master/3rdparty/protobuf/python/README.txt).
