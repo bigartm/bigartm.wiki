@@ -475,4 +475,4 @@ python setup.py install
 ```
 
 Avoid ``python setup.py test`` step, as it produces several confusing errors. Those errors are harmless.
-For further details about protobuf installation refer to [protobuf/python/README](https://raw.githubusercontent.com/bigartm/bigartm/master/3rdparty/protobuf/python/README.txt).
+For further details about protobuf installation refer to [protobuf/python/README](https://raw.githubusercontent.com/bigartm/bigartm/master/3rdparty/protobuf-3.0.0/python/README.md).
