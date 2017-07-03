@@ -1,5 +1,3 @@
-#Publications
-
 *   Vorontsov, Konstantin and Frei, Oleksandr and Apishev, Murat and Romov, Peter and Suvorova, Marina and Yanina, Anastasia;
     *Non-Bayesian Additive Regularization for Multimodal Topic Modeling of Large Collections*
     // Proceedings of the 2015 Workshop on Topic Models: Post-Processing and Applications,
