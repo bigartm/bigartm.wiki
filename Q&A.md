@@ -479,6 +479,11 @@ For further details about protobuf installation refer to [protobuf/python/README
 
 # How include add, remove or reorder tokens in the artm.ARTM model?
 
+Basically, you could use ARTM.reshape() operation, 
+and pass a new dictionary that contains tokens you want to have in the model.
+The only trick is, you have to call ``ARTM.fit_offline()`` after changing the set of tokens,
+because new tokens needs to be initialized based on the collection.
+
 ```
 import artm
 import os
@@ -534,4 +539,31 @@ model.fit_offline(batch_vectorizer=batch_vectorizer)
 
 print('\nAfter reshape:')
 show_top_tokens(model)
+```
+
+Result:
+```
+irst dictionary: 57216 tokens, second dictionary: 44420 tokens
+Perplexity on 1 iteration: 466.70635986328125
+Perplexity on 2 iteration: 357.28851318359375
+Perplexity on 3 iteration: 345.752197265625
+Perplexity on 4 iteration: 337.7331237792969
+Perplexity on 5 iteration: 332.9988098144531
+Before reshape:
+topic_0: laker, dodger, met, red_sox, nba, texas, new_york, arizona, houston, kobe_bryant
+topic_1: new_york, tiger_wood, manhattan, london, hollywood, american, los_angeles, new_york_city, america, chicago
+topic_2: united_states, u_s, china, american, enron, russia, japan, russian, america, bush
+topic_3: bush, al_gore, george_bush, texas, white_house, senate, congress, republican, florida, washington
+topic_4: internet, microsoft, black, mexico, washington, eastern, congress, social_security, medicare, vicente_fox
+topic_5: israel, israeli, yasser_arafat, united_states, fbi, palestinian, nbc, nfl, west_bank, iraq
+topic_6: afghanistan, taliban, u_s, american, united_states, bush, new_york, pakistan, washington, america
+
+After reshape:
+topic_0: team, season, game, player, play, run, games, point, right, hit
+topic_1: show, company, million, percent, film, play, part, school, home, look
+topic_2: company, percent, million, official, government, market, companies, country, right, group
+topic_3: president, campaign, percent, election, right, political, million, republican, official, law
+topic_4: company, percent, com, million, companies, computer, business, web, market, need
+topic_5: palestinian, official, team, show, season, right, game, million, attack, play
+topic_6: official, percent, government, attack, million, group, military, war, country, american
 ```
