@@ -567,3 +567,37 @@ topic_4: company, percent, com, million, companies, computer, business, web, mar
 topic_5: palestinian, official, team, show, season, right, game, million, attack, play
 topic_6: official, percent, government, attack, million, group, military, war, country, american
 ```
+
+# How to process batches in-memory?
+
+```
+# Create model and initialize/fit or load previously saved model from disk
+model = artm.ARTM(..)
+model.load(...)
+
+# Create a batch with new items 
+batch = artm.messages.Batch()
+batch.id = str(uuid.uuid4())
+
+# add all unique tokens (and their class_id) to batch.token and batch.class_id
+for token, class_id in ...
+    batch.token.append(token)
+    batch.class_id.append(class_id)
+
+# Create an item (multiple items per batch is also OK)
+item = batch.item.add()
+item.title = "item's title"
+for token_id, token_weight in ....
+    item.token_id.append(token_id)    # token_id refers to an index in batch.token 
+    item.token_weight.append(token_weight)
+
+# Now batch is ready. Create batch vectorizer that will store  it in the memory of the model.
+batch_vectorizer = BatchVectorizer(batches=[batch], process_in_memory_model=model)
+
+model.transform(batch_vectorizer=batch_vectorizer)
+
+# Batches format are briefly described here.
+# http://bigartm.readthedocs.io/en/stable/tutorials/datasets.html
+# For an example, look here:
+# https://github.com/bigartm/bigartm/blob/master/python/artm/hierarchy_utils.py#L568
+```
