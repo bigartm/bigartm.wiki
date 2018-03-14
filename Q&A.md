@@ -476,3 +476,62 @@ python setup.py install
 
 Avoid ``python setup.py test`` step, as it produces several confusing errors. Those errors are harmless.
 For further details about protobuf installation refer to [protobuf/python/README](https://raw.githubusercontent.com/bigartm/bigartm/master/3rdparty/protobuf-3.0.0/python/README.md).
+
+# How include add, remove or reorder tokens in the artm.ARTM model?
+
+```
+import artm
+import os
+
+batches = r'H:\datasets\nytimes_batches'
+if not os.path.exists(batches):
+    batch_vectorizer = artm.BatchVectorizer(data_path=r'H:\datasets', collection_name='nytimes', data_format='bow_uci',
+                                            target_folder=batches, batch_size=1000)
+
+    dictionary = artm.Dictionary(data_path=batches)
+    dictionary.save(dictionary_path=os.path.join(batches, 'dict.dict'))
+
+batch_vectorizer = artm.BatchVectorizer(data_path=batches, data_format='batches')
+dictionary = artm.Dictionary(dictionary_path=os.path.join(batches, 'dict.dict'))
+
+d1 = artm.messages.DictionaryData(name="dict1")  # start from z
+d2 = artm.messages.DictionaryData(name="dict2")
+dictionary_data = dictionary._master.get_dictionary(dictionary._name)
+for (token, class_id) in zip(dictionary_data.token, dictionary_data.class_id):
+    if token.startswith('zzz_'):
+        d1.token.append(token); d1.class_id.append(class_id)
+    else:
+        d2.token.append(token); d2.class_id.append(class_id)
+print('First dictionary: {} tokens, second dictionary: {} tokens'.format(len(d1.token), len(d2.token)))
+
+d1_dict = artm.Dictionary()
+d1_dict.create(d1)
+
+d2_dict = artm.Dictionary()
+d2_dict.create(d2)
+
+def show_top_tokens(model, num_tokens=10):
+    model.scores.add(artm.TopTokensScore(name='top_tokens_score', num_tokens=num_tokens), overwrite=True)
+    tts = model.get_score('top_tokens_score')
+    tts_map = {t : [] for t in model.topic_names}
+    for (topic_name, topic_index, token, weight) in zip (tts.topic_name, tts.topic_index, tts.token, tts.weight):
+        tts_map[topic_name].append(token.replace('zzz_', ''))
+    for topic in model.topic_names:
+        print('{}: {}'.format(topic, ', '.join(tts_map[topic])))
+
+model=artm.ARTM(num_topics=7, dictionary=d1_dict,
+                scores=[artm.PerplexityScore(name='PerplexityScore')],
+                regularizers=[artm.DecorrelatorPhiRegularizer(name='DecorrelatorPhi', tau=1000)] )
+for i in range(5):
+    model.fit_offline(batch_vectorizer=batch_vectorizer)
+    print('Perplexity on {} iteration: {}'.format(i+1, model.score_tracker['PerplexityScore'].last_value))
+
+print('Before reshape:')
+show_top_tokens(model)
+
+model.reshape(dictionary=d2_dict)
+model.fit_offline(batch_vectorizer=batch_vectorizer)
+
+print('\nAfter reshape:')
+show_top_tokens(model)
+```
