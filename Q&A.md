@@ -543,7 +543,7 @@ show_top_tokens(model)
 
 Result:
 ```
-irst dictionary: 57216 tokens, second dictionary: 44420 tokens
+First dictionary: 57216 tokens, second dictionary: 44420 tokens
 Perplexity on 1 iteration: 466.70635986328125
 Perplexity on 2 iteration: 357.28851318359375
 Perplexity on 3 iteration: 345.752197265625
