@@ -1,3 +1,8 @@
+*   Oleksandr Frei and Murat Apishev
+    *Parallel Non-blocking Deterministic Algorithm for Online Topic Modeling*
+    // AIST 2016: Analysis of Images, Social Networks and Texts pp 132-144,
+    [PDF in English](https://linis.hse.ru/data/2016/12/08/1111900182/Parallel%20Non-blocking%20Deterministic%20Algo..ine%20Topic%20Modeling%20%D0%90%D0%BF%D0%B8%D1%88%D0%B5%D0%B2,%20%D0%A4%D1%80%D0%B5%D0%B9.pdf).
+
 *   Vorontsov, Konstantin and Frei, Oleksandr and Apishev, Murat and Romov, Peter and Suvorova, Marina and Yanina, Anastasia;
     *Non-Bayesian Additive Regularization for Multimodal Topic Modeling of Large Collections*
     // Proceedings of the 2015 Workshop on Topic Models: Post-Processing and Applications,
